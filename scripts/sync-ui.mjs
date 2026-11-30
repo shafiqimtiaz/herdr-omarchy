@@ -3,13 +3,13 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-const modules = { 'ui.js': 'ui/components.js', 'ui-actions.js': 'ui/actions.js', 'scroll-rail.js': 'ui/scroll-rail.js' };
+const modules = { 'ui.js': 'ui/components.js', 'ui-actions.js': 'ui/actions.js', 'scroll-rail.js': 'ui/scroll-rail.js', 'layout-spacing.js': 'ui/layout-spacing.js' };
 const outputs = new Map();
 for (const file of await readdir(path.join(root, 'mods'), { recursive: true })) {
   if (!file.endsWith('.js')) continue;
   const source = await readFile(path.join(root, 'mods', file), 'utf8');
-  for (const match of source.matchAll(/from ["'](?:\.\.\/|\.\/)((?:ui(?:-actions)?|scroll-rail)\.js)["']/g)) {
-    outputs.set(path.join('mods', file.split(path.sep)[0], match[1]), modules[match[1]]);
+  for (const [, name] of source.matchAll(/from ["'](?:\.\.\/|\.\/)([^/"']+\.js)["']/g)) {
+    if (Object.hasOwn(modules, name)) outputs.set(path.join('mods', file.split(path.sep)[0], name), modules[name]);
   }
 }
 let stale = false;

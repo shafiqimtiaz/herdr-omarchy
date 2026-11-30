@@ -4,10 +4,12 @@ import { mkdtemp, mkdir, readFile, writeFile, rm, stat } from 'node:fs/promises'
 import { tmpdir } from 'node:os';
 import { dirname } from 'node:path';
 import { promisify } from 'node:util';
+import { LAYOUT_GAP_SNAPSHOT, layoutGapValues, setLayoutGaps } from '../ui/layout-spacing.js';
 import { execFile } from 'node:child_process';
 
 const execute = promisify(execFile);
 const source = await readFile(new URL('../mods/omarchy-bar/update.js', import.meta.url), 'utf8');
+const spacingUrl = new URL('../mods/omarchy-bar/layout-spacing.js', import.meta.url);
 
 async function put(root, files) {
   for (const [path, text] of Object.entries(files)) {
@@ -51,6 +53,7 @@ test('update: main ahead is flagged, applied without losing the person\'s keys, 
     });
     const mod = await import(`data:text/javascript;base64,${Buffer.from(source
       .replace(/import .* from "herdr";/, 'const { exec, home, appHome, readTextFile, writeTextFile, shared, setShared, notify, window } = globalThis.updateTest;')
+      .replace('./layout-spacing.js', spacingUrl.href)
       .replace(/https:\/\/github\.com\/shafiqimtiaz\/herdr-omarchy\.git/, repo)).toString('base64')}`);
     const json = async (p) => JSON.parse(await readFile(`${app}/${p}`, 'utf8'));
 
@@ -85,6 +88,20 @@ test('update: main ahead is flagged, applied without losing the person\'s keys, 
     await commit(repo, { 'mods/omarchy-a/main.js': 'a3' });
     await mod.applyUpdate();
     assert.equal((await json('layouts/omarchy.json')).background.image, 'mine2.webp', 'layout unchanged on main: left alone');
+
+    const next = JSON.parse(await readFile(new URL('../layouts/omarchy.json', import.meta.url), 'utf8'));
+    const mine = structuredClone(next);
+    mine.children.find(({ id }) => id === 'desk').gap = 23;
+    const snapshot = layoutGapValues(mine);
+    store[LAYOUT_GAP_SNAPSHOT] = snapshot;
+    setLayoutGaps(mine, 0);
+    await put(app, { 'layouts/omarchy.json': mine });
+    await commit(repo, { 'layouts/omarchy.json': { ...next, v: 3 } });
+    await mod.applyUpdate();
+    const applied = await json('layouts/omarchy.json');
+    assert.equal(applied.v, 3);
+    assert.deepEqual(layoutGapValues(applied), layoutGapValues(mine));
+    assert.equal(store[LAYOUT_GAP_SNAPSHOT], snapshot);
   } finally {
     delete globalThis.updateTest;
     await rm(root, { recursive: true, force: true });

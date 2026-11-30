@@ -3,11 +3,12 @@
 import { surface } from "./ui.js";
 import { View, div, svg } from "gpui-kit";
 import { v_flex, h_flex, Scrollbar, InputState, Input } from "gpui-base";
-import { hc, run, theme, updates, telemetry, appHome, readTextFile, writeTextFile, playSound, props, closeOverlay, window } from "herdr";
+import { hc, run, theme, updates, telemetry, appHome, readTextFile, writeTextFile, playSound, props, closeOverlay, window, notify } from "herdr";
 
 import { heading, row, button, toggle } from "./controls.js";
 import { DEFAULT_FONT, look } from "./look.js";
 import { layoutPreview } from "./preview.js";
+import { changeLayoutGaps } from "./spacing.js";
 
 const I = (name) => `mods/omarchy-settings/${name}.svg`;
 
@@ -117,6 +118,17 @@ export default class Settings extends View {
         }
         after?.();
         break;
+      }
+      cx.notify();
+    });
+  }
+
+  changeLayoutGaps(hide, cx) {
+    cx.spawn(async (cx) => {
+      try {
+        await changeLayoutGaps(hide);
+      } catch (error) {
+        notify({ title: "Could not change layout spacing", body: String(error), level: "error" });
       }
       cx.notify();
     });

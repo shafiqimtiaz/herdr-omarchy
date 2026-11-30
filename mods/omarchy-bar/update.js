@@ -1,4 +1,5 @@
 import { exec, home, appHome, readTextFile, writeTextFile, shared, setShared, notify, window } from "herdr";
+import { LAYOUT_GAP_SNAPSHOT, layoutGapsHidden, setLayoutGaps } from "./layout-spacing.js";
 
 // The bar keeps the layout up to date with this repo's main: it checks, the person applies it from
 // Mod Manager. Its own clone, apart from any checkout the person works in.
@@ -83,6 +84,7 @@ async function updateLayout(dir, blob) {
   if (mine?.background?.image) next.background = { ...next.background, image: mine.background.image };
   if (mine?.theme) next.theme = mine.theme;
   if (mine?.titlebar) next.titlebar = mine.titlebar;
+  if (layoutGapsHidden(mine, shared(LAYOUT_GAP_SNAPSHOT))) setLayoutGaps(next, 0);
   await writeTextFile(file, JSON.stringify(next, null, 2) + "\n", raw);
 }
 

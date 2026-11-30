@@ -1,8 +1,9 @@
 import { inputFrame } from "./ui.js";
 import { div, svg, image } from "gpui-kit";
 import { v_flex, h_flex, Input } from "gpui-base";
-import { run, themes, fonts, settings, layouts, shared } from "herdr";
+import { run, themes, fonts, settings, layout, layouts, shared } from "herdr";
 import { heading, row, button, stepper, toggle } from "./controls.js";
+import { LAYOUT_GAP_SNAPSHOT, layoutGapsHidden } from "./layout-spacing.js";
 
 const I = (name) => `mods/omarchy-settings/${name}.svg`;
 
@@ -284,6 +285,11 @@ export function look(view, t, cx) {
     .w_full()
     .child(heading(t, "Layout"))
     .child(layoutPicker(view, t, cx))
+    .when(shared("layout") === "omarchy", (el) => {
+      const hidden = layoutGapsHidden(layout(), shared(LAYOUT_GAP_SNAPSHOT));
+      return el.child(row(t, "Hide layout gaps", "Remove spacing around the workspace, between panels, and between split panes.",
+        toggle(t, "st-hide-layout-gaps", hidden, (_e, cx) => view.changeLayoutGaps(!hidden, cx))));
+    })
     .child(div().h(18))
     .child(heading(t, "Theme"))
     .child(row(t, "Appearance", "Light or dark, or as your system is now.", appearancePicker(view, t, cx)))

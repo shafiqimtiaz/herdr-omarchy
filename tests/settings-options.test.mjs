@@ -25,6 +25,13 @@ test('every layout option is well formed and patches blocks that exist', () => {
   }
 });
 
+test('auto-pin sessions is available under Show and enabled by default', () => {
+  const option = layout.options.auto_pin_sessions;
+  assert.equal(option.kind, 'switch');
+  assert.equal(option.group, 'Show');
+  assert.equal(option.default, true);
+});
+
 test('More room uses values the layout has', () => {
   for (const [key, value] of Object.entries(ROOMY_TERMINALS)) assert.ok(layout.options[key].choices.some((c) => c.value === value), key);
 });
